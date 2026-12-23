@@ -1,6 +1,6 @@
 # Cherry V2.1 — Phase 1: Baseline and safety
 
-Status: **In progress — audit and disposition proposal; browser verification pending**  
+Status: **In progress — audit and disposition proposal; browser observations in progress**  
 Date: 2026-11-27  
 Baseline: [main / 8a90c4f](https://github.com/Fugu0141/Cherry-ToDo/tree/8a90c4fa86dda3ac5e313b83a194c7bdc211c825)  
 Planning authority: [draft V2.1 stabilization proposal #308](https://github.com/Fugu0141/Cherry-ToDo/pull/308). This record is evidence, not a new normative specification. V2 accepted requirements remain in force. Phase 2 is not started.
@@ -11,7 +11,7 @@ Planning authority: [draft V2.1 stabilization proposal #308](https://github.com/
 - Node >=22.13.0; CI selects Node 24. npm scripts: `check` (format/lint/typecheck/boundaries/unit tests/build), `release:check` (check + traceability/metrics/static/E2E).
 - Playwright config: desktop Chromium and Pixel 7 mobile Chromium, production preview on 127.0.0.1:4173. Four existing E2E files: game-ui-parity, release-critical, schedule-editor-inference, theme-accessibility.
 - **Gate gap:** both `.github/workflows/ci.yml` and `release-gate.yml` target only `v2.0` for push/PR; main is not covered by these triggers. Pages deploy success is not release-gate success. Restore main coverage without weakening checks; retain v2.0 triggers until branch policy is reviewed.
-- Source files and Git tree read at the pinned SHA. The local environment cannot resolve github.com to clone/install/run the app. No browser reproduction, benchmark or local test result is claimed. The restored PR gates ran successfully; see section 6 for actual evidence.
+- Source files and Git tree read at the pinned SHA. The local environment cannot resolve github.com to clone/install/run the app. No local test result is claimed. Remote PR gate and browser audit results are recorded in section 6.
 - Reproduction uses disposable workspaces/browser profiles only; never test destructive actions using real user data.
 
 ## 2. Document inventory (33 Markdown files)
@@ -80,7 +80,7 @@ Source: GitHub open-issues collection on 2026-11-27, 34 issues after excluding P
 
 ## 4. Safety and UI reproduction matrix
 
-All observations below are static evidence at the baseline, not browser test outcomes. Record actual results, browser/profile, viewport, locale, theme, steps, screenshots/traces and test IDs before moving to Phase 2.
+The source findings below were static evidence at baseline. Actual browser results are separately recorded in section 6. Record actual results, browser/profile, viewport, locale, theme, steps, screenshots/traces and test IDs before moving to Phase 2.
 
 | ID | Priority / source | Evidence | Reproduction and expected acceptance |
 | --- | --- | --- | --- |
@@ -132,4 +132,25 @@ Run `npx playwright test --config=playwright.phase1.config.ts` after installing 
 
 The initial harness covers B01, B03, desktop B08 draft retention, and B08 scroll / B09 overlap / B11 import-to-visible-card measurements for independent ten-task chains of 10/50/100/500 tasks on both existing Chromium profiles. Import-to-card timing includes browser/Playwright and import overhead; it is not layout-only timing or a reliable performance budget. One sample per case is exploratory. Branches, merges, annotation fixtures, failure injection, detailed layout/routing timings, repeated samples and real-device verification remain pending.
 
-Audit result status: **pending execution**. No Phase 2 decisions or product fixes are made here.
+### 6.1 First complete remote browser audit
+
+Head `26bbb81b80ff62531cba983dc64bcbbe96907c1c` (production source unchanged), [audit run 45865955375](https://github.com/Fugu0141/Cherry-ToDo/actions/runs/45865955375): 13 observations passed, 1 desktop-only test skipped on mobile. JSON and viewport screenshots uploaded. Desktop 1280×720 and mobile Pixel 7 emulation 412×839, Chromium, Japanese initial locale. These are verified baseline defects, not fixes.
+
+| ID | Desktop | Mobile | Interpretation |
+| --- | --- | --- | --- |
+| B01 | 1 navigation; task lost; lang=en | Same | Reproduced #295 in memory mode. |
+| B03 | Cleanup inaccessible; current memory task retained | Same | Reproduced #296; residual data cleanup not reachable after stop. |
+| B08-draft | Title, date and time all empty after kind change | Not applicable to desktop-only chips | Reproduced draft loss. |
+| B08-scroll | All 4 fixtures reset nonzero scroll to (0,0) | Same | Reproduced rerender scroll loss. |
+| B09 | 0 overlaps in all 4 fixtures | Same | Not reproduced for short labels and independent chains only; complex layouts pending. |
+
+| Tasks | Desktop import-to-cards (ms) | Mobile import-to-cards (ms) | Desktop / mobile measured boot span (ms) |
+| ---: | ---: | ---: | --- |
+| 10 | 32.2 | 33.2 | 1.2 / 1.4 |
+| 50 | 53.5 | 55.2 | 1.2 / 1.2 |
+| 100 | 135.9 | 139.8 | 1.2 / 1.4 |
+| 500 | 4,947.3 | 4,982.6 | 1.2 / 1.2 |
+
+The 500-task case is a candidate for profiling. Timing includes CSV import and automation; it is not a layout-only benchmark or mobile hardware measurement. Each sample ran once, and the boot span was measured before fixture import. No target threshold has been established.
+
+The same head failed [V2 CI](https://github.com/Fugu0141/Cherry-ToDo/actions/runs/45865955570) and [V2 Release Gate](https://github.com/Fugu0141/Cherry-ToDo/actions/runs/45865955345) at type-aware ESLint due to unresolved Node Buffer types in the new audit, not a production regression. Follow-up uses saved screenshot paths and standalone CSV fixtures preserving the exact fixture contents, avoiding a new dependency or weakened lint rule. Additional B02/B04/B05/B06 observation paths are added; their outcomes remain pending. No Phase 2 decision or product fix is made here.
