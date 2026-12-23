@@ -1,26 +1,29 @@
 ## Summary
 
-<!-- What changed? -->
+<!-- What changed, and why? -->
 
-## Why
+## Scope and traceability
 
-<!-- Why is this change needed? -->
+- Issue:
+- Requirement / accepted decision:
+- Active phase:
+- Non-goals / compatibility impact:
 
-## Test
+## Acceptance and verification
 
-<!-- How did you test it? -->
+<!-- List the concrete acceptance criteria, tests and latest tested commit; give evidence links.
+Mark non-applicable checks and why. Do not check unverified items. -->
 
-- [ ] App opens without console errors
-- [ ] Root task creation works
-- [ ] Child task creation works
-- [ ] Dragging tasks works
-- [ ] Date lane behavior still works
-- [ ] Mobile layout was checked if UI changed
+- [ ] Applicable quality / release gates pass on the latest tested revision.
+- [ ] Regression coverage protects changed behavior, including failure/cancel where applicable.
+- [ ] Existing data semantics, persistence consent and module boundaries preserved or approved amendment linked.
+- [ ] Relevant documentation and traceability updated.
 
-## Screenshots / videos
+## UI evidence (if applicable)
 
-<!-- Add screenshots or videos for UI changes. -->
+<!-- Before/after screenshots, desktop/mobile viewport, theme/locale, interaction results.
+Check relevant task creation, Flow, date lanes, dialogs, accessibility and console behavior. -->
 
-## Notes
+## Remaining risks and review
 
-<!-- Anything reviewers should know? -->
+<!-- Known failures, skipped checks, open decisions, migration/rollback implications. -->

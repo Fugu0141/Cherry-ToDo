@@ -1,16 +1,12 @@
-# Cherry V2.0
+# Cherry
 
-Cherry V2.0 is a ground-up redesign of Cherry-ToDo.
-
-This branch intentionally does **not** inherit the V1 implementation architecture. V1 remains preserved on the `main` branch and in Git history as a behavior/reference source.
+Cherry-ToDo is an open-source flow-first, local-first visual task planning application. `main` contains the V2 implementation; V1 is preserved in Git history.
 
 ## Current phase
 
-The V2.0 **requirements and Core/Application basic design are frozen for implementation** as of 2026-09-14.
+V2.1 is a proposed stability and refinement release. Phase 1 baseline and safety review is in progress; no Phase 2 implementation or V2.1 release is claimed.
 
-Implementation is controlled by [`docs/v2/IMPLEMENTATION_PLAN.md`](docs/v2/IMPLEMENTATION_PLAN.md). Each phase has explicit scope, non-goals, and exit criteria so later features do not leak into earlier foundation work.
-
-The authoritative freeze record is [`docs/v2/DESIGN_FREEZE.md`](docs/v2/DESIGN_FREEZE.md).
+See [project management](docs/PROJECT_MANAGEMENT.md), the [draft stabilization proposal](docs/V2_1_STABILIZATION_PROPOSAL.md), and the [accepted V2 freeze record](docs/v2/DESIGN_FREEZE.md).
 
 ## Design goal
 
@@ -29,14 +25,14 @@ Primary goals:
 
 ## Development baseline
 
-Phase 1 establishes TypeScript strict mode, Vite, Vitest, lint/format checks, architecture-boundary checks, and CI before product features are implemented.
+The established development baseline uses TypeScript strict mode, Vite, Vitest, lint/format checks, architecture-boundary checks and CI.
 
 See [`docs/v2/DEVELOPMENT_SETUP.md`](docs/v2/DEVELOPMENT_SETUP.md) for setup and commands.
 
 ## Branch model
 
-- `main`: V1 line / historical reference
-- `v2.0`: V2.0 integration branch
-- feature branches: created from the current `v2.0` and kept within the active implementation phase
+- `main`: current V2 baseline
+- `v2.0`: earlier integration line
+- feature branches: based on current `main` unless explicitly authorized otherwise; keep within the active phase
 
 See [`docs/README.md`](docs/README.md) for the V2 documentation layout.
