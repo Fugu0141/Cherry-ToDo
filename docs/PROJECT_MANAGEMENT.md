@@ -15,24 +15,25 @@ Cherry helps users express plans as visible flows, dependencies and branches. V2
 | Work | State | Next action |
 | --- | --- | --- |
 | V2.1 specification (#308) | Draft, not frozen | Review this management plan and candidate requirements; record decisions in Phase 2. |
-| Phase 1 baseline (#309) | In progress; exit blocked | Correct audit-harness lint/type context, run existing gates at latest head, review results and finish or agree explicit deferrals. |
+| Phase 1 baseline (#309) | In progress; latest observed checks green, exit criteria pending | Review extended audit results, finish remaining matrix or agree explicit deferrals; remove/generalize temporary workflow; approve disposition and exit. |
 | Existing Issue inventory | 34 open Issues (excluding 3 PRs) | Review dispositions in #309; keep original links. No bulk closures yet. |
 | Dependency maintenance (#307) | Open, separate from V2.1 | Review the automated dependency/security fix claim, latest CI and lockfile; handle independently of feature work. |
 | Phase 2 and later | Not started | Do not implement speculative product changes. |
 
-### Verified Phase 1 evidence (observed head 26bbb81)
+### Verified Phase 1 evidence (observed heads 26bbb81 and 9d16e7e)
 
 - [Audit run 45865955375](https://github.com/Fugu0141/Cherry-ToDo/actions/runs/45865955375): 13 passed, 1 skipped; this is an observation harness, not a product pass.
-- [CI run 45865955570](https://github.com/Fugu0141/Cherry-ToDo/actions/runs/45865955570) and [Release Gate run 45865955345](https://github.com/Fugu0141/Cherry-ToDo/actions/runs/45865955345) failed during lint in the audit test. Downstream gates did not run. The initial green head 87642f7 does not establish current readiness.
+- The November head 26bbb81 failed [CI](https://github.com/Fugu0141/Cherry-ToDo/actions/runs/45865955570) and [Release Gate](https://github.com/Fugu0141/Cherry-ToDo/actions/runs/45865955345) during audit-test lint. A concurrent follow-up, head 9d16e7e, repaired the audit harness; [CI](https://github.com/Fugu0141/Cherry-ToDo/actions/runs/51357240145), [Release Gate](https://github.com/Fugu0141/Cherry-ToDo/actions/runs/51357240256) and [extended audit](https://github.com/Fugu0141/Cherry-ToDo/actions/runs/51357240142) all completed successfully on that head (21 observations passed, 1 skipped). Recheck gates if the head changes.
 - B01/#295: in both Chromium profiles, changing locale navigated once and lost the memory-mode task. B03/#296: residual cleanup was unreachable after stopping persistence without clearing. B08: desktop connection-kind change lost the draft; board scroll returned to origin for all imported fixtures in both profiles.
 - Simple chain fixture (one sample per profile) had zero reported overlapping card pairs; this does not clear #277 or complex layouts. CSV import-to-card for 500 tasks was approximately 4.95 s desktop and 4.98 s mobile. These are exploratory observations, not a production latency budget.
-- Native backup, two-tab conflict/recovery, atomic reference creation, failure-path editing, semantic confirmations, complex geometry, real-device and repeated performance measurements still require evidence or an explicitly approved deferral.
+- Extended audit (9d16e7e) confirmed B02: no native backup controls or unload warning in the tested memory-mode path; task lost on reload. B04: validation failed and editor closed, losing draft. B05: one undo removed the reference edge but left its created task. B06: conflict reported, winning state not visible and second save conflicted. Both profiles produced these outcomes; these do not establish all backup/migration, failure-injection and revision-ABA cases. B01/B03/B08 were also reproduced again. The additional independent-chain sample had 500-task import-to-card ~6.95 s in both profiles, zero overlaps in tested cases, and scroll resets. Do not interpret limited exploratory samples as a trend or budget.
+- Semantic confirmations (B07), the untested portions of B02/B04–B06/B08, complex geometry/adaptive UI, real-device and representative repeated performance measurements still require evidence or an explicitly approved deferral.
 
 ## Phase roadmap and acceptance gates
 
 | Phase | Goal | Exit condition | State |
 | --- | --- | --- | --- |
-| 1 — Baseline and safety | Evidence and risk control | Current-head gates green; reproduce/classify safety/UI matrix; capture or explicitly defer remaining measurements; review all dispositions; remove or generalize branch-specific audit workflow | **In progress / blocked** |
+| 1 — Baseline and safety | Evidence and risk control | Current-head gates green; reproduce/classify safety/UI matrix; capture or explicitly defer remaining measurements; review all dispositions; remove or generalize branch-specific audit workflow | **In progress / exit pending** |
 | 2 — Specification consolidation | One authoritative requirement set | Reconcile V2 docs/ADRs and conflicts; accept scope, UI geometry/lifecycle, interaction rules, test criteria and priority mapping; explicitly decide open product questions; freeze versioned specification | Not started |
 | 3 — Stabilization | Fix verified regressions with focused PRs | P0 data-safety issues fixed and verified; core flows and UI P1 regression tests pass; no unapproved semantic changes | Not started |
 | 4 — Refinement | Visual quality, adaptive UX and measured performance | Reviewed screenshots, geometry invariants, usability matrix, comparable repeated measurements; accepted budgets met | Not started |
@@ -46,8 +47,8 @@ Priority indicates impact, not completion. The detailed 34-Issue mapping lives i
 
 | Order | Work packet | Source | Required evidence / dependency |
 | --- | --- | --- | --- |
-| Now | Repair audit harness and CI coverage | #309 | Fix lint/type context without disabling existing checks; rerun CI and release gate for latest head; record artifacts. |
-| Now | Complete safety matrix and disposition review | #309 | B02/B04–B07, B09/B10; classify reproduced/not reproduced/inconclusive; fixture and environment records. |
+| Verified, monitor | Repair audit harness and CI coverage | #309 | Follow-up head 9d16e7e passed CI and release gate; maintain unchanged checks and verify again after changes. |
+| Now | Complete safety matrix and disposition review | #309 | Review B02/B04–B06 observed defects; complete B07, remaining safety variants, B09/B10 or agree explicit deferrals; classify reproduced/not reproduced/inconclusive. |
 | Parallel maintenance | Review dependency update | #307 | Verify dependency scope and test results; no unrelated changes. |
 | Next gate | Accept V2.1 consolidated specifications | #308 | Owner-approved decisions, stable requirement IDs, reviewed traceability and Issue mapping. |
 | P0 after gate | Prevent locale/memory data loss, native recovery and storage warning | #295, #294, #297 | No reload/task loss; full-fidelity backup/restore/migration and consent; explicit warnings, safe cancel. |
@@ -97,8 +98,8 @@ Priority indicates impact, not completion. The detailed 34-Issue mapping lives i
 | D03 | Adaptive breakpoints, menus, keyboard, visual tokens | Open; evaluate a UI fixture matrix and accept. |
 | D04 | Performance budgets, browser/device support, release blockers | Open; use repeated baseline measurements and owner acceptance. |
 | D05 | Issue and document dispositions, Goal/deletion semantics | Open; review #309 mapping and reconcile accepted decisions; no silent behavior change. |
-| R01 | Data loss in locale, memory and persistence paths | Critical; reproduced #295, others pending; schedule first and require regression evidence. |
-| R02 | Latest baseline quality gates failing | Blocking Phase 1; repair audit harness, not existing checks. |
+| R01 | Data loss in locale, memory and persistence paths | Critical; B01/B02/B05/B06 confirmed deficiencies in tested paths; schedule first and require regression evidence. |
+| R02 | Quality gate regression or incomplete audit | Former lint blocker resolved at 9d16e7e; monitor every new head. Phase 1 exit still requires evidence/disposition review. |
 | R03 | Stale or contradictory docs; scope creep | Update guidance here; consolidate only reviewed specs; defer new features. |
 | R04 | Underestimated UI-performance and geometry work | Exploratory observations only; use representative and repeatable fixtures. |
 
@@ -112,6 +113,6 @@ At each work session or material PR/CI change, review the live GitHub state, upd
 
 ## Immediate handoff
 
-- Stay in Phase 1. Resume from #309, fix the audit harness lint failures at lines 43 and 157, verify unchanged main/release checks, and complete the outstanding reproduction matrix or document accepted deferrals.
-- Review #308, #309 and this management policy together; update the #309 baseline evidence first, then obtain explicit Phase 1 exit and Phase 2 specification decisions.
+- Stay in Phase 1. Resume from #309: review extended audit evidence (observed head 9d16e7e is green), complete the outstanding reproduction matrix or document accepted deferrals, and remove/generalize the temporary workflow before integration.
+- Review #308, #309 and this management policy together; ensure the #309 baseline evidence includes the extended audit and latest checks, then obtain explicit Phase 1 exit and Phase 2 specification decisions.
 - Do not merge either draft, bulk close old Issues, start Phase 2 implementation or create new features automatically.
