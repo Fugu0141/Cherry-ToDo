@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import { createEmptyBoardDocumentState } from '../../src/modules/board/index';
-import { noSchedule, scheduleOnDate, type Schedule } from '../../src/modules/schedule/index';
+import {
+  noSchedule,
+  scheduleOnDate,
+  type LocalDate,
+  type Schedule,
+} from '../../src/modules/schedule/index';
 import type { Task } from '../../src/modules/task/index';
 import {
   ApplicationStore,
@@ -315,7 +320,10 @@ describe('issue #302 atomic reference-connected task creation', () => {
       ok: false,
       error: { code: 'task-not-found' },
     });
-    const invalid = store.createConnectedTask({ ...input, task: { ...input.task, title: '' } });
+    const invalid = store.createConnectedTask({
+      ...input,
+      task: { ...input.task, schedule: { kind: 'date', date: '2026-02-30' as LocalDate } },
+    });
     expect(invalid).toMatchObject({ ok: false, error: { code: 'task-invalid' } });
     expect(store.workspace).toEqual(workspace);
     expect(store.undo()).toMatchObject({ ok: false, error: { code: 'nothing-to-undo' } });
