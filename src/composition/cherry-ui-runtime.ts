@@ -26,6 +26,7 @@ import {
   type ApplicationError,
   type MutationOutcome,
   type WorkspaceDocument,
+  type WorkspaceSaveResult,
 } from '../modules/workspace/index';
 import {
   parseAnnotationId,
@@ -700,16 +701,21 @@ export class CherryUIRuntime implements CherryUIContext {
     const result = action(this.#store, this.#tabId);
     if (!result.ok) return { kind: 'error', error: presentationError(result.error) };
     if (result.value.kind === 'confirmation-required') return confirmationResult(result.value);
-    const saved = await this.#application.persistence.workspaceRepository.save(
-      this.#store.workspace,
-      previous.meta.revision,
-    );
-    if (saved.kind !== 'saved') {
+    let saved: WorkspaceSaveResult | null;
+    try {
+      saved = await this.#application.persistence.workspaceRepository.save(
+        this.#store.workspace,
+        previous.meta.revision,
+      );
+    } catch {
+      saved = null;
+    }
+    if (saved?.kind !== 'saved') {
       this.#store = new ApplicationStore(previous);
       this.#refreshWorkspace();
       return this.#error(
-        saved.kind === 'revision-conflict' ? 'conflict' : 'persistence',
-        saved.kind === 'revision-conflict' ? 'error.conflict' : 'error.persistence',
+        saved?.kind === 'revision-conflict' ? 'conflict' : 'persistence',
+        saved?.kind === 'revision-conflict' ? 'error.conflict' : 'error.persistence',
       );
     }
     this.#refreshWorkspace();
