@@ -165,12 +165,11 @@ export class CherryGameUI implements CherryUIPackage<HTMLElement> {
     ): Promise<void> => {
       const before = currentWorkspace();
       const existing = new Set(before?.tasks.map((task) => task.id) ?? []);
-      const atomicStructuralCreate = parentTaskId !== null && kind !== 'reference';
       const result = await perform(
         context.intents.task.create({
           title,
           schedule,
-          ...(atomicStructuralCreate ? { parentTaskId, connectionKind: kind } : {}),
+          ...(parentTaskId !== null ? { parentTaskId, connectionKind: kind } : {}),
         }),
       );
       if (result.kind !== 'ok') return;
@@ -178,12 +177,6 @@ export class CherryGameUI implements CherryUIPackage<HTMLElement> {
       const created = after?.tasks.find((task) => !existing.has(task.id));
       if (!created) return;
 
-      if (parentTaskId !== null && kind === 'reference') {
-        const connected = await perform(
-          context.intents.flow.connect({ fromTaskId: parentTaskId, toTaskId: created.id, kind }),
-        );
-        if (connected.kind !== 'ok') return;
-      }
       if (parentTaskId !== null) selectedTaskId = created.id;
       pendingRevealTaskId = created.id;
     };

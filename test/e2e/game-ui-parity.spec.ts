@@ -546,3 +546,37 @@ test('same-date auto layout keeps Flow on the platform axis and connectors touch
   expect(distance(endpoints.start, firstBox)).toBeLessThan(4);
   expect(distance(endpoints.end, secondBox)).toBeLessThan(4);
 });
+
+test('reference-connected task creation is undone and redone as one action', async ({
+  page,
+}, testInfo) => {
+  await chooseStorage(page, false);
+  await createWorkspace(page, 'Atomic reference workspace');
+  await addTask(page, 'Reference parent');
+  await selectTask(page, 'Reference parent');
+  const form = page.locator('.cg-quick-create');
+  if (testInfo.project.name === 'mobile-chromium') {
+    await page.getByRole('button', { name: 'その他', exact: true }).click();
+    await page.getByRole('button', { name: '↝ 参照', exact: true }).click();
+  } else {
+    await page.getByRole('button', { name: '＋ 次へ' }).click();
+    await form.getByRole('button', { name: '↝ 参照', exact: true }).click();
+  }
+  await form.locator('.cg-quick-input').fill('Referenced child');
+  await form.getByRole('button', { name: '作成' }).click();
+  const child = page.locator('.cg-task').filter({ hasText: 'Referenced child' });
+  await expect(child).toBeVisible();
+  await openSettings(page);
+  const edge = page
+    .locator('.cg-flow-management-row')
+    .filter({ hasText: 'Reference parent ↝ Referenced child' });
+  await expect(edge).toBeVisible();
+
+  await page.getByRole('button', { name: '↶', exact: true }).click();
+  await expect(child).toHaveCount(0);
+  await expect(edge).toHaveCount(0);
+
+  await page.getByRole('button', { name: '↷', exact: true }).click();
+  await expect(child).toBeVisible();
+  await expect(edge).toBeVisible();
+});

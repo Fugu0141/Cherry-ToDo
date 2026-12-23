@@ -200,7 +200,7 @@ export interface CreateTaskIntent {
   readonly importance?: CherryTaskImportance;
   readonly schedule?: CherryScheduleModel;
   readonly parentTaskId?: string;
-  readonly connectionKind?: 'continuation' | 'branch';
+  readonly connectionKind?: CherryFlowKind;
 }
 
 export interface UpdateTaskIntent {

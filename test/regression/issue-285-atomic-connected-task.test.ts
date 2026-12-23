@@ -237,3 +237,87 @@ describe('issue #285 atomic connected task creation', () => {
     expect(store.workspace.tabs[tabId]?.tasks.A?.status).toBe('todo');
   });
 });
+
+describe('issue #302 atomic reference-connected task creation', () => {
+  it('commits and undoes both entities without changing structural execution', () => {
+    const { workspace, tabId } = fixture([task('A', 'done'), task('B', 'done')], {
+      'A-B': {
+        id: edgeId('A-B'),
+        kind: 'continuation',
+        fromTaskId: taskId('A'),
+        toTaskId: taskId('B'),
+        order: 0,
+        meta,
+      },
+    });
+    const store = new ApplicationStore(workspace, () => NOW);
+    const before = unwrap(store.taskExecutionReadModels(tabId));
+
+    const result = store.createConnectedTask({
+      tabId,
+      task: newTask('C'),
+      edgeId: edgeId('A-C'),
+      kind: 'reference',
+      fromTaskId: taskId('A'),
+    });
+
+    expect(result).toMatchObject({ ok: true, value: { kind: 'committed' } });
+    const committed = store.workspace;
+    expect(committed.meta.revision).toBe(1);
+    expect(committed.tabs[tabId]?.tasks.C).toBeDefined();
+    const edge = committed.tabs[tabId]?.flowEdges['A-C'];
+    expect(edge).toEqual({
+      id: edgeId('A-C'),
+      kind: 'reference',
+      fromTaskId: taskId('A'),
+      toTaskId: taskId('C'),
+      meta,
+    });
+    const after = unwrap(store.taskExecutionReadModels(tabId));
+    expect(after.A).toEqual(before.A);
+    expect(after.B).toEqual(before.B);
+    expect(committed.tabs[tabId]?.tasks.A?.status).toBe('done');
+
+    expect(store.undo().ok).toBe(true);
+    expect(store.workspace).toEqual(workspace);
+    expect(store.redo().ok).toBe(true);
+    expect(store.workspace).toEqual(committed);
+  });
+
+  it('rejects invalid input or identity collisions without committing a task or edge', () => {
+    const { workspace, tabId } = fixture([task('A'), task('B')], {
+      'A-B': {
+        id: edgeId('A-B'),
+        kind: 'reference',
+        fromTaskId: taskId('A'),
+        toTaskId: taskId('B'),
+        meta,
+      },
+    });
+    const store = new ApplicationStore(workspace, () => NOW);
+    const input = {
+      tabId,
+      task: newTask('C'),
+      edgeId: edgeId('A-C'),
+      kind: 'reference' as const,
+      fromTaskId: taskId('A'),
+    };
+
+    expect(store.createConnectedTask({ ...input, task: newTask('B') })).toMatchObject({
+      ok: false,
+      error: { code: 'task-id-in-use' },
+    });
+    expect(store.createConnectedTask({ ...input, edgeId: edgeId('A-B') })).toMatchObject({
+      ok: false,
+      error: { code: 'edge-id-in-use' },
+    });
+    expect(store.createConnectedTask({ ...input, fromTaskId: taskId('missing') })).toMatchObject({
+      ok: false,
+      error: { code: 'task-not-found' },
+    });
+    const invalid = store.createConnectedTask({ ...input, task: { ...input.task, title: '' } });
+    expect(invalid).toMatchObject({ ok: false, error: { code: 'task-invalid' } });
+    expect(store.workspace).toEqual(workspace);
+    expect(store.undo()).toMatchObject({ ok: false, error: { code: 'nothing-to-undo' } });
+  });
+});

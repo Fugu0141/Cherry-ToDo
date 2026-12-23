@@ -120,7 +120,7 @@ export interface CreateConnectedTaskInput {
   readonly tabId: TabId;
   readonly task: Omit<CreateTaskInput, 'meta'>;
   readonly edgeId: FlowEdgeId;
-  readonly kind: StructuralFlowKind;
+  readonly kind: StructuralFlowKind | 'reference';
   readonly fromTaskId: TaskId;
   readonly order?: number;
 }
@@ -428,14 +428,23 @@ export class ApplicationStore {
       (input.kind === 'branch' && existingBranchOrders.length > 0
         ? Math.max(...existingBranchOrders) + 1
         : 0);
-    const edge: StructuralFlowEdge = {
-      id: input.edgeId,
-      kind: input.kind,
-      fromTaskId: input.fromTaskId,
-      toTaskId: created.value.id,
-      order,
-      meta: { createdAt: now, updatedAt: now, revision: 0 },
-    };
+    const edge: FlowEdge =
+      input.kind === 'reference'
+        ? {
+            id: input.edgeId,
+            kind: 'reference',
+            fromTaskId: input.fromTaskId,
+            toTaskId: created.value.id,
+            meta: { createdAt: now, updatedAt: now, revision: 0 },
+          }
+        : {
+            id: input.edgeId,
+            kind: input.kind,
+            fromTaskId: input.fromTaskId,
+            toTaskId: created.value.id,
+            order,
+            meta: { createdAt: now, updatedAt: now, revision: 0 },
+          };
     const added = addFlowEdge(
       Object.values(proposedWithTask.tasks).map((task) => task.id),
       graphOf(proposedWithTask),

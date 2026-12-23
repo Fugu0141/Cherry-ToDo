@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { createBrowserApplicationComposition } from '../../src/composition/create-browser-application';
 import { CherryUIRuntime } from '../../src/composition/cherry-ui-runtime';
@@ -93,5 +93,85 @@ describe('Phase 5 UI runtime vertical slice', () => {
 
     expect(await runtime.intents.workspace.setView('list')).toEqual({ kind: 'ok' });
     expect(workspaceScreen(runtime).activeView).toBe('list');
+  });
+});
+
+describe('issue #302 reference creation through the runtime', () => {
+  it('persists the task and edge in one save and one undo/redo', async () => {
+    const application = createBrowserApplicationComposition({ storage: new FakeStorage() });
+    const runtime = new CherryUIRuntime(application);
+    await runtime.boot();
+    await runtime.intents.storage.notNow();
+    await runtime.intents.workspace.create({ name: 'Reference' });
+    await runtime.intents.task.create({ title: 'Parent' });
+    const parent = workspaceScreen(runtime).tasks[0];
+    if (parent === undefined) throw new Error('Expected parent task.');
+
+    const repository = application.persistence.workspaceRepository;
+    const save = vi.spyOn(repository, 'save');
+    expect(
+      await runtime.intents.task.create({
+        title: 'Child',
+        parentTaskId: parent.id,
+        connectionKind: 'reference',
+      }),
+    ).toEqual({ kind: 'ok' });
+    expect(save).toHaveBeenCalledTimes(1);
+    const workspace = workspaceScreen(runtime);
+    const child = workspace.tasks.find((task) => task.title === 'Child');
+    if (child === undefined) throw new Error('Expected child task.');
+    expect(workspace.connections).toMatchObject([
+      { fromTaskId: parent.id, toTaskId: child.id, kind: 'reference' },
+    ]);
+
+    const written = save.mock.calls[0]?.[0];
+    if (written === undefined) throw new Error('Expected workspace save.');
+    expect(await repository.load(written.id)).toEqual(written);
+    expect(await runtime.intents.history.undo()).toEqual({ kind: 'ok' });
+    expect(workspaceScreen(runtime).tasks.map((task) => task.title)).toEqual(['Parent']);
+    expect(workspaceScreen(runtime).connections).toHaveLength(0);
+    expect(await runtime.intents.history.redo()).toEqual({ kind: 'ok' });
+    expect(workspaceScreen(runtime).tasks).toHaveLength(2);
+    expect(workspaceScreen(runtime).connections).toEqual(workspace.connections);
+    expect(await repository.load(written.id)).toEqual(written);
+  });
+
+  it('rolls back both entities when the repository refuses or rejects the save', async () => {
+    const application = createBrowserApplicationComposition({ storage: new FakeStorage() });
+    const runtime = new CherryUIRuntime(application);
+    await runtime.boot();
+    await runtime.intents.storage.notNow();
+    await runtime.intents.workspace.create({ name: 'Reference failure' });
+    await runtime.intents.task.create({ title: 'Parent' });
+    const parent = workspaceScreen(runtime).tasks[0];
+    if (parent === undefined) throw new Error('Expected parent task.');
+
+    const repository = application.persistence.workspaceRepository;
+    const summary = (await repository.list())[0];
+    if (summary === undefined) throw new Error('Expected persisted workspace.');
+    const before = await repository.load(summary.id);
+    const save = vi.spyOn(repository, 'save');
+    save.mockResolvedValueOnce({ kind: 'invalid-document', errors: [] });
+    save.mockRejectedValueOnce(new Error('Simulated storage failure'));
+
+    const input = {
+      title: 'Child',
+      parentTaskId: parent.id,
+      connectionKind: 'reference' as const,
+    };
+    for (let attempt = 0; attempt < 2; attempt++) {
+      expect(await runtime.intents.task.create(input)).toMatchObject({
+        kind: 'error',
+        error: { code: 'persistence' },
+      });
+      expect(workspaceScreen(runtime).tasks.map((task) => task.title)).toEqual(['Parent']);
+      expect(workspaceScreen(runtime).connections).toHaveLength(0);
+      expect(await repository.load(summary.id)).toEqual(before);
+    }
+    expect(save).toHaveBeenCalledTimes(2);
+
+    expect(await runtime.intents.task.create(input)).toEqual({ kind: 'ok' });
+    expect(workspaceScreen(runtime).tasks).toHaveLength(2);
+    expect(workspaceScreen(runtime).connections).toHaveLength(1);
   });
 });
