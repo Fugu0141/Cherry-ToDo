@@ -4,6 +4,8 @@ Status: **Draft for review (not an accepted specification)**
 Baseline: `main` at `8a90c4fa86dda3ac5e313b83a194c7bdc211c825`
 Target: V2.1 (provisional)
 
+For current delivery sequencing, phase gates, and the decision register, see [project management](PROJECT_MANAGEMENT.md).
+
 ## Product direction and scope
 
 Cherry is a flow-first, local-first task planning application. V2.1 improves the reliability, rendering quality, responsiveness, visual consistency and direct-manipulation experience of existing functionality. The V2 Domain/Application architecture, canonical data contracts, storage consent, and migration safety remain the foundation. No new framework, major architecture rewrite, cloud sync, collaboration, or custom frame feature (#282) is in scope by default. Existing capabilities must not be silently removed. Small enabling changes require a specification and acceptance criteria.

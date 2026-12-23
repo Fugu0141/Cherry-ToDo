@@ -1,15 +1,14 @@
-# Contributing to Cherry V2.0
+# Contributing to Cherry
 
-Cherry V2.0 is implemented from a frozen design in bounded phases.
+Cherry uses specification-driven development. V2.1 focuses on stability and refinement; the proposal remains draft until approved.
 
 ## Start here
 
 Before changing code, read:
 
-1. `docs/v2/DESIGN_FREEZE.md`
-2. `docs/v2/IMPLEMENTATION_PLAN.md`
-3. the relevant accepted ADRs and requirements
-4. `docs/v2/DEVELOPMENT_SETUP.md`
+1. [Current project management](docs/PROJECT_MANAGEMENT.md) and [documentation index](docs/README.md)
+2. `docs/v2/DESIGN_FREEZE.md` and relevant accepted ADRs/requirements
+3. `docs/v2/DEVELOPMENT_SETUP.md`
 
 ## Phase rule
 
@@ -25,7 +24,7 @@ Before implementation, every feature must have:
 
 ## Branching
 
-Create focused work branches from the current `v2.0`. A phase is a milestone, not one mega-PR; prefer small reviewable PRs whose combined result satisfies the phase exit criteria.
+Create focused work branches from the current `main`, or an explicitly documented integration dependency. A phase is a milestone, not one mega-PR; prefer small reviewable PRs whose combined result satisfies the phase exit criteria.
 
 ## Architecture principles
 
@@ -39,18 +38,18 @@ Create focused work branches from the current `v2.0`. A phase is a milestone, no
 
 ## Quality baseline
 
-Once the Phase 1 toolchain is present, run:
+Run:
 
 ```bash
 npm ci
 npm run check
 ```
 
-A PR targeting `v2.0` should not merge while the V2 CI quality job fails.
+Record latest-head test results and applicable release gates, UI evidence and requirement/Issue links. A PR should not merge with failed or unexplained missing applicable checks.
 
 ## V1 reference
 
-Do not copy V1 structure automatically. Refer to `main` only to discover required behavior, compatibility constraints, and lessons learned.
+Do not copy V1 structure automatically. Use historical V1 commits only to discover required behavior, compatibility constraints, and lessons learned.
 
 ## License
 
