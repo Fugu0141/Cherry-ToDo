@@ -1,7 +1,7 @@
 # Cherry V2.1 — Phase 1: Baseline and safety
 
 Status: **In progress — audit and disposition proposal; browser observations in progress**  
-Date: 2026-11-27  
+Date: 2026-11-27; latest evidence: 2026-12-23  
 Baseline: [main / 8a90c4f](https://github.com/Fugu0141/Cherry-ToDo/tree/8a90c4fa86dda3ac5e313b83a194c7bdc211c825)  
 Planning authority: [draft V2.1 stabilization proposal #308](https://github.com/Fugu0141/Cherry-ToDo/pull/308). This record is evidence, not a new normative specification. V2 accepted requirements remain in force. Phase 2 is not started.
 
@@ -153,4 +153,34 @@ Head `26bbb81b80ff62531cba983dc64bcbbe96907c1c` (production source unchanged), [
 
 The 500-task case is a candidate for profiling. Timing includes CSV import and automation; it is not a layout-only benchmark or mobile hardware measurement. Each sample ran once, and the boot span was measured before fixture import. No target threshold has been established.
 
-The same head failed [V2 CI](https://github.com/Fugu0141/Cherry-ToDo/actions/runs/45865955570) and [V2 Release Gate](https://github.com/Fugu0141/Cherry-ToDo/actions/runs/45865955345) at type-aware ESLint due to unresolved Node Buffer types in the new audit, not a production regression. Follow-up uses saved screenshot paths and standalone CSV fixtures preserving the exact fixture contents, avoiding a new dependency or weakened lint rule. Additional B02/B04/B05/B06 observation paths are added; their outcomes remain pending. No Phase 2 decision or product fix is made here.
+The same head failed [V2 CI](https://github.com/Fugu0141/Cherry-ToDo/actions/runs/45865955570) and [V2 Release Gate](https://github.com/Fugu0141/Cherry-ToDo/actions/runs/45865955345) at type-aware ESLint due to unresolved Node Buffer types in the new audit, not a production regression. Follow-up uses saved screenshot paths and standalone CSV fixtures preserving the exact fixture contents, avoiding a new dependency or weakened lint rule. Additional B02/B04/B05/B06 observation paths were added; see section 6.2. No Phase 2 decision or product fix is made here.
+
+
+### 6.2 Extended safety audit and restored release gate (2026-12-23)
+
+Head `9d16e7ebbd2bd6cd1f91214eac9890bcd8439f8f`, production code unchanged. [V2 CI](https://github.com/Fugu0141/Cherry-ToDo/actions/runs/51357240145), [V2 Release Gate](https://github.com/Fugu0141/Cherry-ToDo/actions/runs/51357240256) and [Phase 1 Audit](https://github.com/Fugu0141/Cherry-ToDo/actions/runs/51357240142) all succeeded. Release checks: 159 headless tests / 46 files, 52 browser tests (2 profile-specific skips), 67 mapped requirement IDs, 69 source files checked, 2 relative asset references; unchanged 173,679-byte (48,436 gzip) production bundle. Audit: 21 completed observations (1 desktop-only skip), with JSON and screenshots attached.
+
+| ID | Observed outcome on both desktop and mobile Chromium | Classification / remaining evidence |
+| --- | --- | --- |
+| B02 (#294, #297) | Settings exposes CSV export/import and ICS import only for interchange; no native backup control. Reload of a disposable memory workspace triggers zero observed beforeunload dialogs; the task is lost. | Reproduced missing standard UI path and unprotected reload under these browser conditions. Verify status affordance design and supported native codec/migration round-trip separately; real mobile browser warning behavior remains untested. |
+| B04 (#301) | Create second continuation with title/date/time. Generic input-validation message; no new task; form closed and all draft fields inaccessible. | Reproduced. Root creation error, injected persistence failure, and existing-task connection path remain pending. |
+| B05 (#302) | Create reference-connected child; verify reference in Flow management. One Undo removes reference while child remains. | Reproduced split history; second-save failure injection, redo and orphan prevention remain pending. |
+| B06 (#303) | Two tabs start with same saved task; first tab successfully saves an additional task. Second tab receives conflict, does not display winning task, then receives same conflict on its next attempt without creating new task. | Reproduced stale-state recovery failure; persisted reload confirmation and monotonic revision/ABA tests remain pending. |
+| B01, B03, B08-draft, B08-scroll | Repeat earlier observations unchanged. | Reproduced again. |
+| B09/B11 | Zero card overlaps for all simple chain fixtures; nonzero scroll resets; timings below. | No claim for complex branch/merge/long-label layout; profiling and repeated samples still needed. |
+
+| Tasks | Desktop import-to-cards (ms) | Mobile import-to-cards (ms) |
+| ---: | ---: | ---: |
+| 10 | 33.9 | 39.3 |
+| 50 | 63.0 | 67.2 |
+| 100 | 172.1 | 193.0 |
+| 500 | 6,949.2 | 6,959.8 |
+
+Second exploratory run differs from the first by roughly 2 seconds for 500 cards; different run environment, fixture upload path now uses a committed file instead of an in-memory buffer. Both runs suggest the large-workspace path merits profiling, but neither supplies a performance SLA or isolates the layout cost. Tests do not imply the baseline defects are fixed.
+
+### 6.3 Remaining Phase 1 review gates
+
+- Complete targeted B07 confirmation-scope and B10 narrow/short viewport evidence; B09 complex topology and labels; B08 notice expiry/focus/gestures; B01 persistent and blocked preference-storage cases.
+- Propose Phase 3 safety order for owner review: (1) #303 concurrency recovery and monotonic revision, (2) #295/#297 memory safety, (3) #302 atomic reference create, (4) #294 native backup/restore and #296 cleanup accessibility, (5) #301 draft safety and #300 confirmation wording, (6) remaining UI reliability and performance. This is not an approved implementation plan.
+- Move only the reviewed Issue/document mapping into Phase 2; do not close or replace Issues yet.
+- Keep the isolated audit available for Phase 1; generalize/remove its temporary branch-specific trigger before integrating.
